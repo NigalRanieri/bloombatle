@@ -674,6 +674,16 @@ function illuminateMirrorTorch(position) {
     };
 
     paths[position].forEach((ray, rayIndex) => {
+        if (ray.length === 1) {
+            const entryCell = ray[0];
+
+            if (!rocks.has(entryCell)) {
+                illuminated.add(entryCell);
+            }
+
+            return;
+        }
+
         let [dx, dy] = rayDirection(
             ray, position, rayIndex, boardSize
         );
@@ -683,6 +693,10 @@ function illuminateMirrorTorch(position) {
 
         // A repeated cell + direction means a ray cycle.
         const visited = new Set();
+
+        // Each ray contributes at most once per cell.
+        // The shared entry cell is counted by the primary ray.
+        const countedCells = new Set([ray[0]]);
 
         while (cell >= 1 && cell <= boardSize * boardSize) {
             const state = `${cell}:${dx}:${dy}`;
@@ -699,11 +713,16 @@ function illuminateMirrorTorch(position) {
 
             illuminated.add(cell);
 
-            if (!first || rayIndex === 0) {
+            if (
+                (first && rayIndex === 0) ||
+                !countedCells.has(cell)
+            ) {
                 beamCounts.set(
                     cell,
                     (beamCounts.get(cell) || 0) + 1
                 );
+
+                countedCells.add(cell);
             }
 
             if (mirrors.has(cell)) {
