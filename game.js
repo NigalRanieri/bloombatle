@@ -451,6 +451,56 @@ function updateHistogram() {
     });
 }
 
+function launchCompletionConfetti() {
+    const container = document.getElementById("completion-confetti");
+
+    container.replaceChildren();
+
+    const title = document.getElementById("completion-title");
+    const titleRect = title.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+
+    const originX = titleRect.left + titleRect.width / 2
+        - containerRect.left;
+
+    const originY = titleRect.bottom - containerRect.top;
+
+    const colors = [
+        "#f0c45a",
+        "#B77ACB",
+        "#6aaf80",
+        "#f1f1f4"
+    ];
+
+    for (let i = 0; i < 100; i++) {
+        const particle = document.createElement("span");
+        particle.className = "confetti-particle";
+
+        const x = (Math.random() - 0.5) * container.clientWidth * 0.90;
+        const y = -10 - Math.random() * 60;
+        const rotation = (Math.random() - 0.5) * 720;
+
+        particle.style.backgroundColor = colors[i % colors.length];
+        particle.style.left = `${originX}px`;
+        particle.style.top = `${originY}px`;
+
+        particle.style.setProperty("--burst-x", `${x}px`);
+        particle.style.setProperty("--burst-y", `${y}px`);
+        particle.style.setProperty("--fall-x", `${x * 1.3}px`);
+        particle.style.setProperty("--fall-y", `${y + 80}px`);
+        particle.style.setProperty("--rotation", `${rotation}deg`);
+        particle.style.setProperty("--final-rotation", `${rotation * 2}deg`);
+
+        particle.addEventListener("animationend", () => {
+            particle.remove();
+        }, { once: true });
+
+        container.appendChild(particle);
+    }
+}
+
+let confettiTimeout = null;
+
 let countdownInterval = null;
 
 function showStatisticsModal() {
@@ -465,6 +515,9 @@ function showStatisticsModal() {
 
     dialog.showModal();
 
+    clearTimeout(confettiTimeout);
+    confettiTimeout = setTimeout(launchCompletionConfetti, 1550);
+
     clearInterval(countdownInterval);
     countdownInterval = setInterval(updateGauntletCountdown, 1000);
 }
@@ -475,6 +528,10 @@ function closeStatisticsModal() {
 
 document.getElementById("statistics-dialog")
     .addEventListener("close", () => {
+        clearTimeout(confettiTimeout);
+        confettiTimeout = null;
+        document.getElementById("completion-confetti").replaceChildren();
+
         clearInterval(countdownInterval);
         countdownInterval = null;
     });
