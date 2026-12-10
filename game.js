@@ -336,18 +336,20 @@ function restoreProgress() {
 
 const SCORE_BUCKETS = {
     [GAME_MODES.EASY]: [
-        { label: "Excellent", range: "20–30", min: 20, max: 30 },
-        { label: "Good", range: "31–50", min: 31, max: 50 },
-        { label: "Average", range: "51–80", min: 51, max: 80 },
-        { label: "Challenging", range: "81–120", min: 81, max: 120 },
-        { label: "Persistent", range: "121+", min: 121, max: Infinity }
+        { label: "Perfect", range: "20", min: 20, max: 20 },
+        { label: "Excellent", range: "21–22", min: 21, max: 22 },
+        { label: "Good", range: "23–26", min: 23, max: 26 },
+        { label: "Average", range: "27–32", min: 27, max: 32 },
+        { label: "Challenging", range: "33–40", min: 33, max: 40 },
+        { label: "Persistent", range: "41+", min: 41, max: Infinity }
     ],
     [GAME_MODES.ADVANCED]: [
-        { label: "Excellent", range: "30–45", min: 30, max: 45 },
-        { label: "Good", range: "46–75", min: 46, max: 75 },
-        { label: "Average", range: "76–120", min: 76, max: 120 },
-        { label: "Challenging", range: "121–180", min: 121, max: 180 },
-        { label: "Persistent", range: "181+", min: 181, max: Infinity }
+        { label: "Perfect", range: "30", min: 30, max: 30 },
+        { label: "Excellent", range: "31–33", min: 31, max: 33 },
+        { label: "Good", range: "34–39", min: 34, max: 39 },
+        { label: "Average", range: "40–48", min: 40, max: 48 },
+        { label: "Challenging", range: "49–60", min: 49, max: 60 },
+        { label: "Persistent", range: "61+", min: 61, max: Infinity }
     ]
 };
 
