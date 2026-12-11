@@ -756,4 +756,71 @@ h1 {
         height: 38px;
         font-size: 27px;
     }
+
+
+    /* Privacy link and privacy page */
+
+    .game-footer {
+        margin-top: 24px;
+        font-size: 12px;
+    }
+
+    .game-footer a {
+        color: #aeb2be;
+        text-decoration: none;
+    }
+
+    .game-footer a:hover,
+    .game-footer a:focus-visible {
+        color: #f1f1f4;
+        text-decoration: underline;
+    }
+
+    .privacy-page {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 24px;
+        box-sizing: border-box;
+        background: #1e2028;
+        border: 1px solid #515563;
+        border-radius: 12px;
+        text-align: left;
+        line-height: 1.6;
+    }
+
+    .privacy-page h2 {
+        margin: 0 0 8px;
+        color: #f0c45a;
+        text-align: center;
+    }
+
+    .privacy-updated {
+        color: #aeb2be;
+        font-size: 13px;
+        text-align: center;
+    }
+
+    .privacy-page h3 {
+        margin: 24px 0 8px;
+        color: #f0c45a;
+    }
+
+    .privacy-page a {
+        color: #d69be5;
+        overflow-wrap: anywhere;
+    }
+
+    .privacy-back {
+        margin-top: 24px;
+        padding-top: 18px;
+        border-top: 1px solid #515563;
+        text-align: center;
+    }
+
+    @media (max-width: 520px) {
+        .privacy-page {
+            padding: 16px;
+        }
+    }
+
 }
