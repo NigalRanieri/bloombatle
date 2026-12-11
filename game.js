@@ -576,8 +576,9 @@ const SCORE_BUCKETS = {
 
 
 
-function getCompletedScores() {
+function getCompletedGauntletStatistics() {
     const scores = [];
+    let surrenderedCount = 0;
 
     const keyPattern = currentGameMode === GAME_MODES.EASY
         ? /^bloombatle:\d{4}-\d{2}-\d{2}:v2$/
@@ -596,10 +597,31 @@ function getCompletedScores() {
 
             const data = JSON.parse(localStorage.getItem(key));
 
-            if (
-                data &&
-                Array.isArray(data.solved) &&
-                new Set(data.solved).size === 10 &&
+            if (!data || !Array.isArray(data.solved)) {
+                continue;
+            }
+
+            const surrendered = Array.isArray(data.surrendered)
+                ? data.surrendered
+                : [];
+
+            const resolved = new Set([
+                ...data.solved,
+                ...surrendered
+            ]);
+
+            const completed = Array.from(
+                { length: 10 },
+                (_, index) => index
+            ).every(index => resolved.has(index));
+
+            if (!completed) {
+                continue;
+            }
+
+            if (surrendered.length > 0) {
+                surrenderedCount++;
+            } else if (
                 Number.isSafeInteger(data.completedScore) &&
                 data.completedScore >= minimumScore
             ) {
@@ -610,11 +632,14 @@ function getCompletedScores() {
         console.warn("Could not read Gauntlet history:", error);
     }
 
-    return scores;
+    return {
+        scores,
+        surrenderedCount
+    };
 }
 
 function updateHistogram() {
-    const scores = getCompletedScores();
+    const { scores } = getCompletedGauntletStatistics();
     const scoreBuckets = SCORE_BUCKETS[currentGameMode];
     const container = document.getElementById("score-histogram");
     const summary = document.getElementById("statistics-summary");
