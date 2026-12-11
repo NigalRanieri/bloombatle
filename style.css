@@ -99,6 +99,7 @@ h1 {
 }
 
 .gauntlet-date-button {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -112,6 +113,17 @@ h1 {
     color: #f1f1f4;
     font-family: inherit;
     cursor: pointer;
+}
+
+.gauntlet-date-completed {
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    color: #62d68c;
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 1;
+    pointer-events: none;
 }
 
 .gauntlet-date-weekday {

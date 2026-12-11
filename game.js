@@ -174,6 +174,47 @@ function getArchiveDates() {
     return dates;
 }
 
+function isGauntletCompleted(mode, date) {
+    const state = gauntletStates.get(
+        getGauntletStateKey(mode, date)
+    );
+
+    if (state?.restored) {
+        return state.solvedPuzzles.size === 10;
+    }
+
+    try {
+        const raw = localStorage.getItem(
+            getStorageKey(mode, date)
+        );
+
+        if (!raw) {
+            return false;
+        }
+
+        const data = JSON.parse(raw);
+
+        if (!Array.isArray(data?.solved)) {
+            return false;
+        }
+
+        const solved = new Set(data.solved);
+
+        return Array.from(
+            { length: 10 },
+            (_, index) => index
+        ).every(index => solved.has(index));
+
+    } catch (error) {
+        console.warn(
+            "Could not read Gauntlet completion:",
+            error
+        );
+
+        return false;
+    }
+}
+
 function renderDateSelector() {
     const selector =
         document.getElementById("gauntlet-date-selector");
@@ -209,8 +250,17 @@ function renderDateSelector() {
             timeZone: "UTC"
         });
 
-        button.title = fullDate;
-        button.setAttribute("aria-label", fullDate);
+        const completed = isGauntletCompleted(
+            currentGameMode,
+            date
+        );
+
+        const description = completed
+            ? `${fullDate} — Completed`
+            : fullDate;
+
+        button.title = description;
+        button.setAttribute("aria-label", description);
 
         const weekday = document.createElement("span");
         weekday.className = "gauntlet-date-weekday";
@@ -227,6 +277,16 @@ function renderDateSelector() {
         day.textContent = dateUTC.getUTCDate();
 
         button.append(weekday, day);
+
+        if (completed) {
+            const checkmark = document.createElement("span");
+
+            checkmark.className = "gauntlet-date-completed";
+            checkmark.textContent = "✓";
+            checkmark.setAttribute("aria-hidden", "true");
+
+            button.appendChild(checkmark);
+        }
 
         button.addEventListener("click", () => {
             switchGauntlet(currentGameMode, date);
@@ -323,15 +383,18 @@ function switchGauntlet(mode, date) {
     loadPuzzle(puzzleIndex);
     updateScore();
 
-// Reopen statistics when entering a completed Gauntlet.
-    if (solvedPuzzles.size === activePuzzles.length) {
+    // Reopen statistics only for today's completed Gauntlet.
+    if (selectedDate === today &&
+        solvedPuzzles.size === activePuzzles.length) {
         showStatisticsModal();
     }
 }
 
 
-function getStorageKey(mode = currentGameMode) {
-    const date = activeGauntlet?.date;
+function getStorageKey(
+    mode = currentGameMode,
+    date = activeGauntlet?.date
+) {
 
     switch (mode) {
         case GAME_MODES.EASY:
@@ -641,8 +704,15 @@ function showStatisticsModal() {
         return;
     }
 
+    const isToday = selectedDate === today;
+
     updateHistogram();
-    updateGauntletCountdown();
+
+    document.getElementById("next-gauntlet").hidden = !isToday;
+
+    if (isToday) {
+        updateGauntletCountdown();
+    }
 
     dialog.showModal();
 
@@ -650,9 +720,12 @@ function showStatisticsModal() {
     confettiTimeout = setTimeout(launchCompletionConfetti, 1550);
 
     clearInterval(countdownInterval);
-    countdownInterval = setInterval(updateGauntletCountdown, 1000);
-}
+    countdownInterval = null;
 
+    if (isToday) {
+        countdownInterval = setInterval(updateGauntletCountdown, 1000);
+    }
+}
 function closeStatisticsModal() {
     document.getElementById("statistics-dialog").close();
 }
@@ -713,7 +786,10 @@ function recordSolvedPuzzle() {
 
     saveProgress();
 
+    saveProgress();
+
     if (solvedPuzzles.size === activePuzzles.length) {
+        renderDateSelector();
         showStatisticsModal();
     }
 }
