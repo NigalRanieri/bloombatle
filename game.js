@@ -771,6 +771,41 @@ let confettiTimeout = null;
 
 let countdownInterval = null;
 
+function getCompletionOutcome() {
+    if (surrenderedPuzzles.size > 0) {
+        return "surrendered";
+    }
+
+    const perfectScore =
+        currentGameMode === GAME_MODES.EASY ? 20 : 30;
+
+    return torchPlacements === perfectScore
+        ? "perfect"
+        : "completed";
+}
+
+function updateCompletionTitle(outcome) {
+    const title = document.getElementById("completion-title");
+
+    const headlines = {
+        perfect: "PERFECT!",
+        completed: "COMPLETED!",
+        surrendered: "DONE!"
+    };
+
+    const headline = headlines[outcome];
+
+    title.setAttribute("aria-label", headline);
+    title.replaceChildren();
+
+    for (const letter of headline) {
+        const span = document.createElement("span");
+        span.setAttribute("aria-hidden", "true");
+        span.textContent = letter;
+        title.appendChild(span);
+    }
+}
+
 function showStatisticsModal() {
     const dialog = document.getElementById("statistics-dialog");
 
@@ -779,7 +814,11 @@ function showStatisticsModal() {
     }
 
     const isToday = selectedDate === today;
+    const outcome = getCompletionOutcome();
 
+    dialog.dataset.outcome = outcome;
+
+    updateCompletionTitle(outcome);
     updateHistogram();
 
     document.getElementById("next-gauntlet").hidden = !isToday;
@@ -791,7 +830,11 @@ function showStatisticsModal() {
     dialog.showModal();
 
     clearTimeout(confettiTimeout);
-    confettiTimeout = setTimeout(launchCompletionConfetti, 1550);
+    confettiTimeout = null;
+
+    if (outcome !== "surrendered") {
+        confettiTimeout = setTimeout(launchCompletionConfetti, 1550);
+    }
 
     clearInterval(countdownInterval);
     countdownInterval = null;

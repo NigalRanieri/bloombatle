@@ -597,6 +597,10 @@ h1 {
     margin: 0 0 16px;
 }
 
+#statistics-dialog[data-outcome="surrendered"] #completion-title {
+    color: #B77ACB;
+}
+
 #completion-title span {
     display: inline-block;
 }
