@@ -5,18 +5,27 @@ const GAME_MODES = Object.freeze({
 });
 
 let currentGameMode = GAME_MODES.EASY;
+let selectedDate = today;
 
-const advancedTodayGauntlet = advancedGauntlets.find(
-    gauntlet => gauntlet.date === today
-);
+function findGauntlet(mode, date) {
+    switch (mode) {
+        case GAME_MODES.EASY:
+            return gauntlets.find(
+                gauntlet => gauntlet.date === date
+            );
 
-const gauntletsByMode = {
-    [GAME_MODES.EASY]: currentGauntlet,
-    [GAME_MODES.ADVANCED]: advancedTodayGauntlet
-};
+        case GAME_MODES.ADVANCED:
+            return advancedGauntlets.find(
+                gauntlet => gauntlet.date === date
+            );
 
-let activeGauntlet = currentGauntlet;
-let activePuzzles = puzzles;
+        default:
+            throw new Error(`Unsupported game mode: ${mode}`);
+    }
+}
+
+let activeGauntlet = findGauntlet(currentGameMode, selectedDate);
+let activePuzzles = activeGauntlet?.puzzles ?? [];
 
 const board = document.getElementById("board");
 
@@ -68,7 +77,7 @@ let torchPlacements = 0;
 
 
 
-function createModeState() {
+function createGauntletState() {
     return {
         restored: false,
         puzzleIndex: 0,
@@ -82,8 +91,16 @@ function createModeState() {
 }
 
 
-const modeStates = {
-    [GAME_MODES.EASY]: {
+
+const gauntletStates = new Map();
+
+function getGauntletStateKey(mode, date) {
+    return `${mode}:${date}`;
+}
+
+gauntletStates.set(
+    getGauntletStateKey(currentGameMode, selectedDate),
+    {
         restored: false,
         puzzleIndex: 0,
         selectedTorches,
@@ -92,29 +109,36 @@ const modeStates = {
         savedPlacements,
         startedPuzzles,
         torchPlacements: 0
-    },
-    [GAME_MODES.ADVANCED]: createModeState()
-};
+    }
+);
 
+function getGauntletState(mode, date) {
+    const key = getGauntletStateKey(mode, date);
 
-function syncCurrentModeState() {
-    const state = modeStates[currentGameMode];
+    if (!gauntletStates.has(key)) {
+        gauntletStates.set(key, createGauntletState());
+    }
+
+    return gauntletStates.get(key);
+}
+
+function syncCurrentGauntletState() {
+    const state = getGauntletState(
+        currentGameMode,
+        selectedDate
+    );
 
     state.puzzleIndex = puzzleIndex;
     state.torchPlacements = torchPlacements;
 }
 
+function activateGauntletState(mode, date) {
+    const gauntlet = findGauntlet(mode, date);
 
+    // Save the numeric state of the Gauntlet we're leaving.
+    syncCurrentGauntletState();
 
-function activateModeState(mode) {
-    if (!modeStates[mode]) {
-        throw new Error(`Unsupported game mode: ${mode}`);
-    }
-
-    // Save the numeric state of the mode we're leaving.
-    syncCurrentModeState();
-
-    const state = modeStates[mode];
+    const state = getGauntletState(mode, date);
 
     selectedTorches = state.selectedTorches;
     solvedPuzzles = state.solvedPuzzles;
@@ -126,29 +150,34 @@ function activateModeState(mode) {
     torchPlacements = state.torchPlacements;
 
     currentGameMode = mode;
+    selectedDate = date;
 
-    // Switch to this mode's daily dataset.
-    activeGauntlet = gauntletsByMode[mode];
+    activeGauntlet = gauntlet;
     activePuzzles = activeGauntlet?.puzzles ?? [];
 }
 
 
 function switchGameMode(mode) {
-    if (mode === currentGameMode) {
+    switchGauntlet(mode, selectedDate);
+}
+
+function switchGauntlet(mode, date) {
+    if (mode === currentGameMode && date === selectedDate) {
         return;
     }
 
-    if (!modeStates[mode]) {
-        throw new Error(`Unsupported game mode: ${mode}`);
-    }
+    // Validate the requested game mode before switching.
+    findGauntlet(mode, date);
 
-    // Persist the mode we're leaving.
+    // Persist the Gauntlet we're leaving.
     saveProgress();
 
-    // Activate its independent state and daily dataset.
-    activateModeState(mode);
+    // Activate its independent state and dataset.
+    activateGauntletState(mode, date);
 
-    const state = modeStates[mode];
+    const state = getGauntletState(mode, date);
+
+
 
     // Restore localStorage only on first activation.
     if (!state.restored) {
@@ -1449,9 +1478,11 @@ document.getElementById("statistics-dialog")
 
 // INITIALIZE
 
-if (activeGauntlet && activePuzzles.length === 10) {
-    const startingPuzzle = restoreProgress();
-    modeStates[GAME_MODES.EASY].restored = true;
+    if (activeGauntlet && activePuzzles.length === 10) {
+        const startingPuzzle = restoreProgress();
+
+        getGauntletState(currentGameMode, selectedDate)
+            .restored = true;
 
     loadPuzzle(startingPuzzle);
     updateScore();
