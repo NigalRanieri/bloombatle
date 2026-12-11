@@ -178,13 +178,19 @@ function getArchiveDates() {
     return dates;
 }
 
+function isCurrentGauntletCompleted() {
+    return activePuzzles.length === 10 &&
+        solvedPuzzles.size + surrenderedPuzzles.size === 10;
+}
+
 function isGauntletCompleted(mode, date) {
     const state = gauntletStates.get(
         getGauntletStateKey(mode, date)
     );
 
     if (state?.restored) {
-        return state.solvedPuzzles.size === 10;
+        return state.solvedPuzzles.size +
+            state.surrenderedPuzzles.size === 10;
     }
 
     try {
@@ -202,12 +208,17 @@ function isGauntletCompleted(mode, date) {
             return false;
         }
 
-        const solved = new Set(data.solved);
+        const resolved = new Set([
+            ...data.solved,
+            ...(Array.isArray(data.surrendered)
+                ? data.surrendered
+                : [])
+        ]);
 
         return Array.from(
             { length: 10 },
             (_, index) => index
-        ).every(index => solved.has(index));
+        ).every(index => resolved.has(index));
 
     } catch (error) {
         console.warn(
@@ -364,11 +375,10 @@ function switchGauntlet(mode, date) {
 
     renderDateSelector();
 
-    // Remove the previous mode's completion styling.
+    // Apply the selected Gauntlet's completion styling.
     document.getElementById("score").classList.toggle(
         "finished",
-        activePuzzles.length === 10 &&
-        solvedPuzzles.size === activePuzzles.length
+        isCurrentGauntletCompleted()
     );
 
 
@@ -388,7 +398,7 @@ function switchGauntlet(mode, date) {
 
     // Reopen statistics only for today's completed Gauntlet.
     if (selectedDate === today &&
-        solvedPuzzles.size === activePuzzles.length) {
+        isCurrentGauntletCompleted()) {
         showStatisticsModal();
     }
 }
@@ -425,7 +435,8 @@ function saveProgress() {
         started: [...startedPuzzles],
         placements: [...savedPlacements],
         completedScore:
-            solvedPuzzles.size === activePuzzles.length
+            isCurrentGauntletCompleted() &&
+            surrenderedPuzzles.size === 0
                 ? torchPlacements
                 : null
     };
@@ -527,7 +538,7 @@ function restoreProgress() {
             startedPuzzles.add(index);
         }
 
-        if (solvedPuzzles.size === activePuzzles.length) {
+        if (isCurrentGauntletCompleted()) {
             document.getElementById("score")
                 .classList.add("finished");
         }
@@ -783,7 +794,7 @@ function updateScore() {
 }
 
 function recordSolvedPuzzle() {
-    if (solvedPuzzles.has(puzzleIndex)) {
+    if (isPuzzleResolved()) {
         return;
     }
 
@@ -791,19 +802,19 @@ function recordSolvedPuzzle() {
     savedSolutions.set(puzzleIndex, [...selectedTorches]);
     savedPlacements.set(puzzleIndex, [...selectedTorches]);
 
-
-
     updateNavigation();
+    handleGauntletProgress();
+}
 
-    if (solvedPuzzles.size === activePuzzles.length) {
-        document.getElementById("score").classList.add("finished");
-    }
+function handleGauntletProgress() {
+    const completed = isCurrentGauntletCompleted();
+
+    document.getElementById("score")
+        .classList.toggle("finished", completed);
 
     saveProgress();
 
-    saveProgress();
-
-    if (solvedPuzzles.size === activePuzzles.length) {
+    if (completed) {
         renderDateSelector();
         showStatisticsModal();
     }
@@ -1418,7 +1429,7 @@ function surrenderPuzzle() {
     updateTorchStyles();
     updateLighting();
     updateNavigation();
-    saveProgress();
+    handleGauntletProgress();
 }
 
 function toggleTorch(position) {
@@ -1769,9 +1780,9 @@ renderDateSelector();
     loadPuzzle(startingPuzzle);
     updateScore();
 
-    if (solvedPuzzles.size === activePuzzles.length) {
-        showStatisticsModal();
-    }
+        if (isCurrentGauntletCompleted()) {
+            showStatisticsModal();
+        }
 } else {
     showUnavailableGauntlet();
 }
