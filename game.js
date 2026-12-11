@@ -639,26 +639,41 @@ function getCompletedGauntletStatistics() {
 }
 
 function updateHistogram() {
-    const { scores } = getCompletedGauntletStatistics();
-    const scoreBuckets = SCORE_BUCKETS[currentGameMode];
+    const { scores, surrenderedCount } =
+        getCompletedGauntletStatistics();
+
+    const total = scores.length + surrenderedCount;
+
+    const scoreBuckets = [
+        ...SCORE_BUCKETS[currentGameMode],
+        { label: "Surrendered", range: "" }
+    ];
+
     const container = document.getElementById("score-histogram");
     const summary = document.getElementById("statistics-summary");
 
     container.replaceChildren();
 
-    if (scores.length === 0) {
+    if (total === 0) {
         summary.textContent = "No completed Gauntlets yet.";
     } else {
-        const best = Math.min(...scores);
+        const completedLabel =
+            `${total} completed Gauntlet${total === 1 ? "" : "s"}`;
+
+        const bestScoreLabel = scores.length > 0
+            ? `Best score: ${Math.min(...scores)}`
+            : "Finish a Gauntlet without surrenders to unlock Best score";
 
         summary.textContent =
-            `${scores.length} completed Gauntlet${scores.length === 1 ? "" : "s"} · Best score: ${best}`;
+            `${completedLabel} · ${bestScoreLabel}`;
     }
 
     const counts = scoreBuckets.map(bucket =>
-        scores.filter(score =>
-            score >= bucket.min && score <= bucket.max
-        ).length
+        bucket.label === "Surrendered"
+            ? surrenderedCount
+            : scores.filter(score =>
+                score >= bucket.min && score <= bucket.max
+            ).length
     );
 
     const largestCount = Math.max(1, ...counts);
@@ -683,6 +698,13 @@ function updateHistogram() {
 
         const bar = document.createElement("div");
         bar.className = "histogram-bar";
+
+        if (bucket.label === "Perfect") {
+            bar.classList.add("perfect");
+        } else if (bucket.label === "Surrendered") {
+            bar.classList.add("surrendered");
+        }
+
         bar.style.width =
             `${counts[index] / largestCount * 100}%`;
 
