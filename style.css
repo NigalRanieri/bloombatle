@@ -221,6 +221,11 @@ h1 {
     color: #aeb2be;
 }
 
+.progress-breakdown {
+    margin-top: 4px;
+    font-size: 12px;
+}
+
 
 #board {
     display: grid;
@@ -535,6 +540,11 @@ h1 {
 
 .puzzle-box.solved {
     background: #247b50;
+}
+
+.puzzle-box.surrendered {
+    background: #B77ACB;
+    color: #281633;
 }
 
 .puzzle-box.current {

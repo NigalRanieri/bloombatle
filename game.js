@@ -371,8 +371,7 @@ function switchGauntlet(mode, date) {
         solvedPuzzles.size === activePuzzles.length
     );
 
-    document.getElementById("progress").textContent =
-        `${solvedPuzzles.size} / ${activePuzzles.length} solved`;
+
 
     if (document.getElementById("statistics-dialog").open) {
         closeStatisticsModal();
@@ -792,8 +791,7 @@ function recordSolvedPuzzle() {
     savedSolutions.set(puzzleIndex, [...selectedTorches]);
     savedPlacements.set(puzzleIndex, [...selectedTorches]);
 
-    document.getElementById("progress").textContent =
-        `${solvedPuzzles.size} / ${activePuzzles.length} solved`;
+
 
     updateNavigation();
 
@@ -1598,6 +1596,28 @@ function renderBoard() {
 
 // PUZZLE NAVIGATION
 
+function updateProgress() {
+    const solved = solvedPuzzles.size;
+    const surrendered = surrenderedPuzzles.size;
+    const total = activePuzzles.length;
+
+    const progress = document.getElementById("progress");
+
+    if (surrendered === 0) {
+        progress.textContent = `${solved} / ${total} solved`;
+    } else {
+        progress.textContent =
+            `${solved + surrendered} / ${total} completed`;
+
+        const breakdown = document.createElement("div");
+        breakdown.className = "progress-breakdown";
+        breakdown.textContent =
+            `${solved} solved · ${surrendered} surrendered`;
+
+        progress.appendChild(breakdown);
+    }
+}
+
 function updateNavigation() {
     document.getElementById("puzzle-number").textContent =
         `Puzzle ${puzzleIndex + 1} / ${activePuzzles.length}`;
@@ -1608,8 +1628,9 @@ function updateNavigation() {
     document.getElementById("next").disabled =
         puzzleIndex === activePuzzles.length - 1;
 
-    updatePuzzleSelector()
+    updatePuzzleSelector();
     updateSurrenderButton();
+    updateProgress();
 }
 
 function updatePuzzleSelector() {
@@ -1626,6 +1647,8 @@ function updatePuzzleSelector() {
 
         if (solvedPuzzles.has(i)) {
             button.classList.add("solved");
+        } else if (surrenderedPuzzles.has(i)) {
+            button.classList.add("surrendered");
         } else if (startedPuzzles.has(i)) {
             button.classList.add("started");
         }
