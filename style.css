@@ -983,9 +983,11 @@ h1 {
         height: 38px;
         font-size: 27px;
     }
+}
+
+/* Privacy link and privacy page */
 
 
-    /* Privacy link and privacy page */
 
     .game-footer {
         margin-top: 24px;
@@ -1050,4 +1052,3 @@ h1 {
         }
     }
 
-}
