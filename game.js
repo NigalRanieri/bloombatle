@@ -398,10 +398,10 @@ function getStorageKey(
 
     switch (mode) {
         case GAME_MODES.EASY:
-            return `bloombatle:${date}:v1`;
+            return `bloombatle:${date}:v2`;
 
         case GAME_MODES.ADVANCED:
-            return `bloombatle:${date}:advanced:v4`;
+            return `bloombatle:${date}:advanced:v5`;
 
         default:
             throw new Error(`Unsupported game mode: ${mode}`);
@@ -553,8 +553,8 @@ function getCompletedScores() {
     const scores = [];
 
     const keyPattern = currentGameMode === GAME_MODES.EASY
-        ? /^bloombatle:\d{4}-\d{2}-\d{2}:v1$/
-        : /^bloombatle:\d{4}-\d{2}-\d{2}:advanced:v4$/;
+        ? /^bloombatle:\d{4}-\d{2}-\d{2}:v2$/
+        : /^bloombatle:\d{4}-\d{2}-\d{2}:advanced:v5$/;
 
     const minimumScore =
         currentGameMode === GAME_MODES.EASY ? 20 : 30;
