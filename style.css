@@ -215,6 +215,10 @@ h1 {
     color: #62d68c;
 }
 
+#score.surrendered {
+    color: #B77ACB;
+}
+
 #progress {
     margin-top: 6px;
     font-size: 14px;

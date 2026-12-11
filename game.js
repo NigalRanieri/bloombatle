@@ -789,8 +789,14 @@ function updateGauntletCountdown() {
 
 
 function updateScore() {
-    document.getElementById("score").textContent =
-        `${torchPlacements} torches placed`;
+    const score = document.getElementById("score");
+
+    score.textContent = `${torchPlacements} torches placed`;
+
+    score.classList.toggle(
+        "surrendered",
+        surrenderedPuzzles.size > 0
+    );
 }
 
 function recordSolvedPuzzle() {
@@ -812,6 +818,7 @@ function handleGauntletProgress() {
     document.getElementById("score")
         .classList.toggle("finished", completed);
 
+    updateScore();
     saveProgress();
 
     if (completed) {
