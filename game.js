@@ -68,6 +68,7 @@ function getPuzzleConfig(puzzleData) {
 
 let selectedTorches = [];
 let solvedPuzzles = new Set();
+let surrenderedPuzzles = new Set();
 let savedSolutions = new Map();
 
 let savedPlacements = new Map();
@@ -83,6 +84,7 @@ function createGauntletState() {
         puzzleIndex: 0,
         selectedTorches: [],
         solvedPuzzles: new Set(),
+        surrenderedPuzzles: new Set(),
         savedSolutions: new Map(),
         savedPlacements: new Map(),
         startedPuzzles: new Set(),
@@ -105,6 +107,7 @@ gauntletStates.set(
         puzzleIndex: 0,
         selectedTorches,
         solvedPuzzles,
+        surrenderedPuzzles,
         savedSolutions,
         savedPlacements,
         startedPuzzles,
@@ -142,6 +145,7 @@ function activateGauntletState(mode, date) {
 
     selectedTorches = state.selectedTorches;
     solvedPuzzles = state.solvedPuzzles;
+    surrenderedPuzzles = state.surrenderedPuzzles;
     savedSolutions = state.savedSolutions;
     savedPlacements = state.savedPlacements;
     startedPuzzles = state.startedPuzzles;
@@ -418,6 +422,7 @@ function saveProgress() {
         torchPlacements,
         puzzleIndex,
         solved: [...solvedPuzzles],
+        surrendered: [...surrenderedPuzzles],
         started: [...startedPuzzles],
         placements: [...savedPlacements],
         completedScore:
@@ -474,6 +479,14 @@ function restoreProgress() {
             }
         }
 
+        if (Array.isArray(data.surrendered)) {
+            for (const index of data.surrendered) {
+                if (validIndex(index) && !solvedPuzzles.has(index)) {
+                    surrenderedPuzzles.add(index);
+                }
+            }
+        }
+
         if (Array.isArray(data.started)) {
             for (const index of data.started) {
                 if (validIndex(index)) {
@@ -506,8 +519,12 @@ function restoreProgress() {
             }
         }
 
-        // Solved puzzles remain marked as started.
+        // Solved and surrendered puzzles remain marked as started.
         for (const index of solvedPuzzles) {
+            startedPuzzles.add(index);
+        }
+
+        for (const index of surrenderedPuzzles) {
             startedPuzzles.add(index);
         }
 
