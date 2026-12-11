@@ -171,9 +171,70 @@
 </div>
 
 <div id="puzzle-selector"></div>
+<div id="score-row">
+    <button id="surrender-button"
+            type="button"
+            aria-label="Surrender puzzle"
+            title="Surrender puzzle"
+            disabled>
+        <svg viewBox="0 0 24 24"
+             width="24"
+             height="24"
+             aria-hidden="true">
+            <path d="M5 21V3"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"/>
+            <path d="M5 4C10 0 14 8 21 4V14C14 18 10 10 5 14Z"
+                  fill="currentColor"/>
+        </svg>
+    </button>
 
-<div id="score">0 torches placed</div>
+    <div id="score">0 torches placed</div>
+</div>
+
 <div id="progress">0 / 10 solved</div>
+
+<dialog id="surrender-dialog"
+        aria-labelledby="surrender-title"
+        aria-describedby="surrender-description">
+
+    <svg viewBox="0 0 24 24"
+         width="42"
+         height="42"
+         aria-hidden="true">
+        <path d="M5 21V3"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"/>
+        <path d="M5 4C10 0 14 8 21 4V14C14 18 10 10 5 14Z"
+              fill="currentColor"/>
+    </svg>
+
+    <h2 id="surrender-title">Surrender this puzzle?</h2>
+
+    <p id="surrender-description">
+        The solution will be revealed and this action
+        cannot be undone.
+    </p>
+
+    <p class="surrender-warning">
+        Your Gauntlet will be classified as Surrendered.
+    </p>
+
+    <div class="surrender-actions">
+        <button id="surrender-cancel"
+                type="button"
+                autofocus>
+            Keep playing
+        </button>
+
+        <button id="surrender-confirm"
+                type="button">
+            Surrender
+        </button>
+    </div>
+</dialog>
 
 <dialog id="statistics-dialog">
     <div id="completion-confetti" aria-hidden="true"></div>
@@ -203,6 +264,8 @@
 
 
 <p id="status">Place torches to solve the puzzle.</p>
+
+
 
 <footer class="game-footer">
     <a href="./privacy.html">Privacy</a>

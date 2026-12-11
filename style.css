@@ -197,8 +197,14 @@ h1 {
     font-weight: bold;
 }
 
+#score-row {
+    position: relative;
+    width: min(100%, 440px);
+    margin: 20px auto 0;
+}
+
 #score {
-    margin-top: 20px;
+    margin-top: 0;
     font-size: 34px;
     font-weight: bold;
     font-variant-numeric: tabular-nums;
@@ -360,6 +366,122 @@ h1 {
     color: #62d68c;
 }
 
+/* Surrender button */
+
+#surrender-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid #515563;
+    border-radius: 7px;
+    background: #292c36;
+    color: #ffffff;
+    cursor: pointer;
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+@media (max-width: 520px) {
+    #score-row #score {
+        font-size: clamp(18px, 5.5vw, 30px);
+        padding: 0 40px;
+    }
+}
+
+#surrender-button:hover:not(:disabled) {
+    background: #393d49;
+}
+
+#surrender-button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+#status.surrendered {
+    color: #f0c45a;
+}
+
+/* Surrender confirmation dialog */
+
+#surrender-dialog {
+    width: min(360px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 24px;
+    border: 2px solid #B77ACB;
+    border-radius: 16px;
+    background: #1e2028;
+    color: #f1f1f4;
+    text-align: center;
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.5);
+}
+
+#surrender-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+#surrender-title {
+    margin: 14px 0 16px;
+    font-size: 22px;
+}
+
+#surrender-description {
+    color: #c5c8d1;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.surrender-warning {
+    margin: 18px 0 24px;
+    color: #B77ACB;
+    font-size: 15px;
+    font-weight: bold;
+    line-height: 1.5;
+}
+
+.surrender-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.surrender-actions button {
+    min-height: 44px;
+    padding: 12px 8px;
+    border: 1px solid #515563;
+    border-radius: 8px;
+    background: #292c36;
+    color: #f1f1f4;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#surrender-cancel:hover {
+    background: #393d49;
+}
+
+#surrender-confirm {
+    background: #B77ACB;
+    border-color: #D69BE5;
+    color: #281633;
+}
+
+#surrender-confirm:hover {
+    background: #C88ADA;
+}
+
+.surrender-actions button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
 
 /* Game artwork */
 

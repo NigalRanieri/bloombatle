@@ -1363,7 +1363,10 @@ function updateLighting() {
 
     const status = document.getElementById("status");
 
-    if (won) {
+    if (surrenderedPuzzles.has(puzzleIndex)) {
+        status.textContent = "Puzzle surrendered.";
+        status.className = "surrendered";
+    } else if (won) {
         status.textContent = "Puzzle solved!";
         status.className = "won";
         recordSolvedPuzzle();
@@ -1381,9 +1384,47 @@ function updateLighting() {
 
 // TORCH SELECTION
 
+function isPuzzleResolved(index = puzzleIndex) {
+    return solvedPuzzles.has(index) ||
+        surrenderedPuzzles.has(index);
+}
+
+function updateSurrenderButton() {
+    document.getElementById("surrender-button").disabled =
+        !activeGauntlet ||
+        activePuzzles.length !== 10 ||
+        isPuzzleResolved() ||
+        !Array.isArray(puzzle?.s);
+}
+
+function surrenderPuzzle() {
+    if (
+        !activeGauntlet ||
+        activePuzzles.length !== 10 ||
+        isPuzzleResolved() ||
+        !Array.isArray(puzzle?.s)
+    ) {
+        return;
+    }
+
+
+
+    surrenderedPuzzles.add(puzzleIndex);
+    startedPuzzles.add(puzzleIndex);
+
+    selectedTorches.length = 0;
+    selectedTorches.push(...puzzle.s);
+
+    savedPlacements.set(puzzleIndex, [...selectedTorches]);
+
+    updateTorchStyles();
+    updateLighting();
+    updateNavigation();
+    saveProgress();
+}
 
 function toggleTorch(position) {
-    if (solvedPuzzles.has(puzzleIndex)) {
+    if (isPuzzleResolved()) {
         return;
     }
 
@@ -1567,7 +1608,8 @@ function updateNavigation() {
     document.getElementById("next").disabled =
         puzzleIndex === activePuzzles.length - 1;
 
-    updatePuzzleSelector();
+    updatePuzzleSelector()
+    updateSurrenderButton();
 }
 
 function updatePuzzleSelector() {
@@ -1612,6 +1654,7 @@ function showUnavailableGauntlet() {
 
     document.getElementById("previous").disabled = true;
     document.getElementById("next").disabled = true;
+    document.getElementById("surrender-button").disabled = true;
 
     document.getElementById("progress").textContent = "";
 
@@ -1644,6 +1687,25 @@ function loadPuzzle(index) {
     updateNavigation();
     saveProgress();
 }
+
+const surrenderDialog =
+    document.getElementById("surrender-dialog");
+
+document.getElementById("surrender-button")
+    .addEventListener("click", () => {
+        surrenderDialog.showModal();
+    });
+
+document.getElementById("surrender-cancel")
+    .addEventListener("click", () => {
+        surrenderDialog.close();
+    });
+
+document.getElementById("surrender-confirm")
+    .addEventListener("click", () => {
+        surrenderDialog.close();
+        surrenderPuzzle();
+    });
 
 document.getElementById("previous").addEventListener("click", () => {
     loadPuzzle(puzzleIndex - 1);
