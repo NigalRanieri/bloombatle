@@ -87,6 +87,73 @@ h1 {
     }
 }
 
+
+/* Seven-day Gauntlet archive */
+
+#gauntlet-date-selector {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    width: min(100%, 440px);
+    margin: 0 auto;
+}
+
+.gauntlet-date-button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 0;
+    border: 1px solid #515563;
+    border-radius: 7px;
+    background: #292c36;
+    color: #f1f1f4;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.gauntlet-date-weekday {
+    font-size: 11px;
+    color: #aeb2be;
+}
+
+.gauntlet-date-day {
+    font-size: 17px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.gauntlet-date-button:hover:not(.active) {
+    background: #393d49;
+}
+
+#gauntlet-date-selector.easy .active {
+    background: #66501f;
+    border-color: #F6C52F;
+    color: #ffe08a;
+}
+
+#gauntlet-date-selector.advanced .active {
+    background: #49315f;
+    border-color: #B77ACB;
+    color: #e8c5f3;
+}
+
+.gauntlet-date-button.active .gauntlet-date-weekday {
+    color: inherit;
+}
+
+#gauntlet-date-label {
+    margin: 8px auto 16px;
+    font-size: 13px;
+    color: #aeb2be;
+}
+
+
+
+
 #navigation {
     display: flex;
     align-items: center;

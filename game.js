@@ -157,12 +157,112 @@ function activateGauntletState(mode, date) {
 }
 
 
+function getArchiveDates() {
+    const dates = [];
+    const todayUTC = new Date(`${today}T00:00:00Z`);
+
+    for (let daysAgo = 6; daysAgo >= 0; daysAgo--) {
+        const date = new Date(todayUTC);
+
+        date.setUTCDate(
+            date.getUTCDate() - daysAgo
+        );
+
+        dates.push(date.toISOString().slice(0, 10));
+    }
+
+    return dates;
+}
+
+function renderDateSelector() {
+    const selector =
+        document.getElementById("gauntlet-date-selector");
+
+    selector.classList.toggle(
+        "easy",
+        currentGameMode === GAME_MODES.EASY
+    );
+
+    selector.classList.toggle(
+        "advanced",
+        currentGameMode === GAME_MODES.ADVANCED
+    );
+
+    selector.replaceChildren();
+
+    for (const date of getArchiveDates()) {
+        const dateUTC = new Date(`${date}T00:00:00Z`);
+        const active = date === selectedDate;
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "gauntlet-date-button";
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+
+        const fullDate = dateUTC.toLocaleDateString("en-GB", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC"
+        });
+
+        button.title = fullDate;
+        button.setAttribute("aria-label", fullDate);
+
+        const weekday = document.createElement("span");
+        weekday.className = "gauntlet-date-weekday";
+
+        weekday.textContent = date === today
+            ? "Today"
+            : dateUTC.toLocaleDateString("en-GB", {
+                weekday: "short",
+                timeZone: "UTC"
+            });
+
+        const day = document.createElement("span");
+        day.className = "gauntlet-date-day";
+        day.textContent = dateUTC.getUTCDate();
+
+        button.append(weekday, day);
+
+        button.addEventListener("click", () => {
+            switchGauntlet(currentGameMode, date);
+        });
+
+        selector.appendChild(button);
+    }
+
+    const selectedDateUTC =
+        new Date(`${selectedDate}T00:00:00Z`);
+
+    document.getElementById("gauntlet-date-label")
+        .textContent = selectedDate === today
+        ? "Today's Gauntlet"
+        : selectedDateUTC.toLocaleDateString("en-GB", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+            timeZone: "UTC"
+        });
+}
+
+
+
+
 function switchGameMode(mode) {
     switchGauntlet(mode, selectedDate);
 }
 
 function switchGauntlet(mode, date) {
     if (mode === currentGameMode && date === selectedDate) {
+        return;
+    }
+
+    // Only dates within the seven-day archive are playable.
+    if (!getArchiveDates().includes(date)) {
         return;
     }
 
@@ -197,6 +297,8 @@ function switchGauntlet(mode, date) {
         button.classList.toggle("active", active);
         button.setAttribute("aria-pressed", String(active));
     }
+
+    renderDateSelector();
 
     // Remove the previous mode's completion styling.
     document.getElementById("score").classList.toggle(
@@ -1477,6 +1579,8 @@ document.getElementById("statistics-dialog")
 
 
 // INITIALIZE
+
+renderDateSelector();
 
     if (activeGauntlet && activePuzzles.length === 10) {
         const startingPuzzle = restoreProgress();
